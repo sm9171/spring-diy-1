@@ -1,11 +1,16 @@
-package com.diy.framework.web.context;
+package com.diy.framework.context;
 
-import com.diy.framework.web.anotation.Bean;
-import com.diy.framework.web.anotation.Component;
-import com.diy.framework.web.beans.factory.AnnotatedGenericBeanDefinition;
-import com.diy.framework.web.beans.factory.BeanDefinition;
-import com.diy.framework.web.beans.factory.BeanScanner;
-import com.diy.framework.web.beans.factory.ConfigurationClassBeanDefinition;
+import com.diy.framework.context.annotation.Bean;
+import com.diy.framework.context.annotation.Component;
+import com.diy.framework.beans.factory.AnnotatedGenericBeanDefinition;
+import com.diy.framework.beans.factory.BeanDefinition;
+import com.diy.framework.beans.factory.BeanScanner;
+import com.diy.framework.beans.factory.ConfigurationClassBeanDefinition;
+import com.diy.framework.context.annotation.Controller;
+import com.diy.framework.web.method.HandlerMethod;
+import com.diy.framework.web.method.RequestMappingInfo;
+import com.diy.framework.web.method.RequestMethodsRequestCondition;
+import com.diy.framework.web.mvc.annotation.RequestMapping;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Executable;
@@ -15,6 +20,8 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 public class ApplicationContext {
+
+    public static final Map<RequestMappingInfo, Object> handlerMapping = new HashMap<>();
 
     private final String basePackage;
     private final List<BeanDefinition> beanDefinitionRegistry = new ArrayList<>();
@@ -70,11 +77,15 @@ public class ApplicationContext {
                 final Object bean = autowireConstructor((Constructor<?>) factoryMethod, arguments);
                 saveBean(beanDefinition.getBeanName(), bean);
 
+                extractHandlerMethod(beanDefinition, bean);
+
                 return bean;
             }
 
             final Object bean = instantiateUsingFactoryMethod(beanDefinition, arguments);
             saveBean(beanDefinition.getBeanName(), bean);
+
+            extractController(beanDefinition, bean);
 
             return bean;
 
@@ -82,6 +93,28 @@ public class ApplicationContext {
             throw new RuntimeException(e);
         } finally {
             factoryMethod.setAccessible(false);
+        }
+    }
+
+    private void extractController(BeanDefinition beanDefinition, Object bean) {
+        if (Arrays.stream(beanDefinition.getBeanClass().getGenericInterfaces()).toList().contains(com.diy.framework.web.mvc.Controller.class)) {
+            final RequestMappingInfo mappingInfo = new RequestMappingInfo(beanDefinition.getBeanName(), new RequestMethodsRequestCondition());
+            handlerMapping.put(mappingInfo, bean);
+        }
+    }
+
+    private void extractHandlerMethod(BeanDefinition beanDefinition, Object bean) {
+        if (beanDefinition.getBeanClass().isAnnotationPresent(Controller.class)) {
+            Class<?> controllerClass = beanDefinition.getBeanClass();
+            Arrays.stream(controllerClass.getDeclaredMethods())
+                    .filter(method -> method.isAnnotationPresent(RequestMapping.class))
+                    .forEach(method -> {
+                        RequestMapping mapping = method.getAnnotation(RequestMapping.class);
+                        RequestMappingInfo mappingInfo = new RequestMappingInfo(mapping.value(), new RequestMethodsRequestCondition(mapping.methods()));
+                        HandlerMethod handlerMethod = new HandlerMethod(bean, method);
+
+                        handlerMapping.put(mappingInfo, handlerMethod);
+                    });
         }
     }
 

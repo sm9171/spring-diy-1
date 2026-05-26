@@ -1,9 +1,6 @@
 package com.diy.framework.web.servlet;
 
-import com.diy.app.controller.LectureController;
-import com.diy.app.repository.LectureRepository;
-import com.diy.app.service.LectureService;
-import com.diy.framework.web.context.ApplicationContext;
+import com.diy.framework.context.ApplicationContext;
 import com.diy.framework.web.mvc.Controller;
 import com.diy.framework.web.mvc.view.ModelAndView;
 import com.diy.framework.web.mvc.view.View;

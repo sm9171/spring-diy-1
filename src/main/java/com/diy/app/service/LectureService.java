@@ -2,8 +2,8 @@ package com.diy.app.service;
 
 import com.diy.app.model.Lecture;
 import com.diy.app.repository.LectureRepository;
-import com.diy.framework.web.anotation.Autowired;
-import com.diy.framework.web.anotation.Component;
+import com.diy.framework.context.annotation.Autowired;
+import com.diy.framework.context.annotation.Component;
 
 import java.util.Collection;
 

@@ -2,8 +2,8 @@ package com.diy.app;
 
 import com.diy.app.controller.LectureController;
 import com.diy.app.service.LectureService;
-import com.diy.framework.web.anotation.Bean;
-import com.diy.framework.web.anotation.Component;
+import com.diy.framework.context.annotation.Bean;
+import com.diy.framework.context.annotation.Component;
 
 @Component
 public class LectureConfig {

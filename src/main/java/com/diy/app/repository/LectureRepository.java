@@ -1,7 +1,7 @@
 package com.diy.app.repository;
 
 import com.diy.app.model.Lecture;
-import com.diy.framework.web.anotation.Component;
+import com.diy.framework.context.annotation.Component;
 
 import java.util.Collection;
 import java.util.HashMap;

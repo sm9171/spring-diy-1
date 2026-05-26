@@ -1,4 +1,4 @@
-package com.diy.framework.web.beans.factory;
+package com.diy.framework.beans.factory;
 
 import java.lang.reflect.Executable;
 import java.util.List;

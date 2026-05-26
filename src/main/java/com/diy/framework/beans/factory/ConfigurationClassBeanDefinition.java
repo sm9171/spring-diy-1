@@ -1,6 +1,6 @@
-package com.diy.framework.web.beans.factory;
+package com.diy.framework.beans.factory;
 
-import com.diy.framework.web.anotation.Bean;
+import com.diy.framework.context.annotation.Bean;
 
 import java.lang.reflect.Method;
 import java.util.Arrays;

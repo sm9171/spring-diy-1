@@ -2,7 +2,7 @@ package com.diy.app.controller;
 
 import com.diy.app.model.Lecture;
 import com.diy.app.service.LectureService;
-import com.diy.framework.web.anotation.Autowired;
+import com.diy.framework.context.annotation.Autowired;
 import com.diy.framework.web.mvc.Controller;
 import com.diy.framework.web.mvc.view.ModelAndView;
 import com.fasterxml.jackson.databind.ObjectMapper;
